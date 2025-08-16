@@ -1,0 +1,56 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "email": "admin@corp.com",
+      "password": "admin123",
+      "role": "admin",
+      "name": "Admin",
+      "bio": ""
+    },
+    {
+      "id": 2,
+      "email": "hr@corp.com",
+      "password": "hr_123",
+      "role": "hr",
+      "name": "HR Manager",
+      "bio": ""
+    },
+    {
+      "id": 3,
+      "email": "jane@corp.com",
+      "password": "user123",
+      "role": "employee",
+      "name": "Jane",
+      "bio": "This is my bio! Welcome"
+    }
+  ],
+  "employees": [
+    {
+      "id": 1,
+      "name": "Jane Doe",
+      "email": "jane@corp.com",
+      "department": "Engineering",
+      "title": "Frontend Dev",
+      "startDate": "2024-03-01"
+    }
+  ],
+  "leaves": [
+    {
+      "id": 1,
+      "employeeId": 1,
+      "type": "PTO",
+      "from": "2025-08-10",
+      "to": "2025-08-14",
+      "status": "pending"
+    },
+    {
+      "id": 2,
+      "employeeId": 2,
+      "type": "PTO",
+      "from": "2025-08-10",
+      "to": "2025-08-14",
+      "status": "pending"
+    }
+  ]
+}
