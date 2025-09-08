@@ -1,7 +1,7 @@
 {
   "users": [
     {
-      "id": 1,
+      "id": "1",
       "email": "admin@corp.com",
       "password": "admin123",
       "role": "admin",
@@ -9,47 +9,118 @@
       "bio": ""
     },
     {
-      "id": 2,
+      "id": "2",
       "email": "hr@corp.com",
       "password": "hr_123",
       "role": "hr",
       "name": "HR Manager",
-      "bio": ""
+      "bio": "",
+      "resumeName": ""
     },
     {
-      "id": 3,
+      "id": "3",
       "email": "jane@corp.com",
       "password": "user123",
       "role": "employee",
       "name": "Jane",
-      "bio": "This is my bio! Welcome"
+      "bio": "This is my bio! Welcome",
+      "resumeName": "Phase1_Project_Write_Up-Food_Ordering_App.pdf"
+    },
+    {
+      "id": "6db7",
+      "name": "John Doe",
+      "email": "john.doe@corp.com",
+      "password": "john123",
+      "role": "employee",
+      "bio": "Hi, I'm John."
     }
   ],
   "employees": [
     {
-      "id": 1,
+      "id": "1",
       "name": "Jane Doe",
       "email": "jane@corp.com",
       "department": "Engineering",
       "title": "Frontend Dev",
-      "startDate": "2024-03-01"
+      "startDate": "2024-03-01",
+      "registered": true,
+      "trainingComplete": true,
+      "resumeName": "",
+      "userId": "3",
+      "bio": "This is my bio! Welcome"
+    },
+    {
+      "id": "6608",
+      "name": "John Doe",
+      "email": "john.doe@corp.com",
+      "department": "Software Development",
+      "title": "Junior Developer",
+      "startDate": "8-21-2025",
+      "userId": "6db7",
+      "bio": "Hi, I'm John."
+    },
+    {
+      "id": "e5c5",
+      "name": "Test User",
+      "email": "testUser@corp.com",
+      "department": "HR",
+      "title": "Manager",
+      "startDate": "2025-02-07"
+    },
+    {
+      "id": "1d68",
+      "name": "Test u",
+      "email": "UTest@corp.com",
+      "department": "Finance",
+      "title": "Manager",
+      "startDate": "2025-09-03",
+      "registered": true,
+      "trainingComplete": false,
+      "resumeName": ""
+    },
+    {
+      "id": "2346",
+      "name": "Test 3",
+      "email": "test3@corp.com",
+      "department": "Engineering",
+      "title": "Backend Engineer",
+      "startDate": "2025-09-01",
+      "registered": true,
+      "trainingComplete": false,
+      "resumeName": "Phase1_Project_Write_Up-Food_Ordering_App.pdf"
     }
   ],
   "leaves": [
     {
-      "id": 1,
+      "id": "1",
       "employeeId": 1,
+      "type": "PTO",
+      "from": "2025-08-10",
+      "to": "2025-08-14",
+      "status": "approved"
+    },
+    {
+      "id": "2",
+      "employeeId": 2,
       "type": "PTO",
       "from": "2025-08-10",
       "to": "2025-08-14",
       "status": "pending"
     },
     {
-      "id": 2,
-      "employeeId": 2,
+      "id": "ee83",
+      "employeeId": 1,
+      "type": "Sick",
+      "from": "2025-09-15",
+      "to": "2025-09-18",
+      "status": "denied"
+    },
+    {
+      "id": "a232",
+      "employeeId": 6608,
       "type": "PTO",
-      "from": "2025-08-10",
-      "to": "2025-08-14",
+      "from": "2025-12-01",
+      "to": "2025-12-05",
       "status": "pending"
     }
   ]

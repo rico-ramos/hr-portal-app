@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "jest",
     "test:watch": "jest --watch",
-    "api": "json-server --watch db.json --port 4000"
+    "api": "json-server --watch db.json --port 4000",
+    "backfill": "node scripts/backfill.mjs"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.2.0",

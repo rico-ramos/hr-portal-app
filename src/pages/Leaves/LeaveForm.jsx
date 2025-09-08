@@ -77,18 +77,10 @@ export default function LeaveForm() {
         >
           {({ isSubmitting }) => (
             <Form className="space-y-3">
-              {/* Employee ID: read-only for employees; selectable for admin/HR */}
+              {/* Employee ID: hidden for employees; selectable for admin/HR */}
               <div>
-                <label className="block text-sm">Employee</label>
 
-                {isEmployee ? (
-                  <input
-                    name="employeeId"
-                    value={empId}
-                    readOnly
-                    className="mt-1 w-full border rounded-md px-3 py-2 bg-gray-100 text-gray-700"
-                  />
-                ) : (
+                {!isEmployee ? (
                   <Field
                     as="select"
                     name="employeeId"
@@ -101,8 +93,8 @@ export default function LeaveForm() {
                       </option>
                     ))}
                   </Field>
-                )}
 
+                ) : null}
                 <ErrorMessage name="employeeId" component="p" className="text-sm text-red-600" />
               </div>
 

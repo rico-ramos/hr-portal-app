@@ -7,10 +7,12 @@ import LeaveList from '../pages/Leaves/LeaveList';
 import LeaveForm from '../pages/Leaves/LeaveForm';
 import Profile from '../pages/Profile';
 import ProtectedRoute from './ProtectedRoute';
-export default function Router(){
+import RegisterPage from '../pages/RegisterPage';
+export default function Router() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
       <Route element={<ProtectedRoute />}>
         <Route path="/" element={<Dashboard />} />
         <Route path="/employees" element={<EmployeeList />} />
