@@ -7,6 +7,7 @@ import { useAuth } from '../../hooks/useAuth';
 import axios from 'axios';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
+import { deleteEmployeeCascade } from '../../store/slices/employeesSlice';
 
 // Progress bar component (unchanged)
 function ProgressBar({ percent }) {
@@ -111,7 +112,7 @@ export default function EmployeeList() {
             {items.map((e) => {
               const percent = onboardingPercent(e);
               return (
-                <tr key={e.id} className="border-b last:border-none">
+                <tr key={e.id} className={`border-b last:border-none ${e.active === false ? 'opacity-60' : ''}`}>
                   <td className="p-3">{e.name}</td>
                   <td className="p-3">{e.email}</td>
                   <td className="p-3">{e.department}</td>
@@ -121,11 +122,18 @@ export default function EmployeeList() {
                     <td className="p-3 space-x-2">
                       <button
                         onClick={() => onEdit(e)}
-                        className="px-2 py-1 border rounded-md hover:bg-gray-100"
-                      >
+                        className="px-2 py-1 border rounded-md hover:bg-gray-100">
                         Edit
                       </button>
-                      {/* keep your Delete button here if you added it */}
+                      <button
+                        onClick={async () => {
+                          const ok = confirm(`Permanently delete ${e.name}? This will also remove ALL of their leave requests and deactivate their linked user account.`);
+                          if (!ok) return;
+                          await dispatch(deleteEmployeeCascade(e.id));
+                        }}
+                        className="px-2 py-1 border rounded-md hover:bg-red-50">
+                        Delete
+                      </button>
                     </td>
                   )}
                 </tr>

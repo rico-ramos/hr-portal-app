@@ -11,28 +11,38 @@ export const requestLeave = createAsyncThunk(
     const user = state.auth?.user;
     const role = user?.role;
 
-    let body = { ...payload };
+    // start with a shallow copy
+    const body = { ...payload };
 
+    // 🔒 For employees: resolve & override employeeId server-side
     if (role === 'employee') {
-      // Resolve employeeId by userId (preferred) then by email (fallback)
       const email = (user?.email || '').toLowerCase();
       let empId = null;
-      // try userId link
+
+      // Prefer link by userId
       const { data: byUid } = await axios.get('http://localhost:4000/employees', {
-        params: { userId: user.id }
+        params: { userId: user.id },
       });
       if (byUid?.[0]?.id) empId = byUid[0].id;
+
+      // Fallback to email
       if (!empId) {
         const { data: byEmail } = await axios.get('http://localhost:4000/employees', {
-          params: { email }
+          params: { email },
         });
         if (byEmail?.[0]?.id) empId = byEmail[0].id;
       }
-      if (!empId) {
-        throw new Error('No employee record linked to your account. Please contact HR.');
-      }
-      body.employeeId = empId; // OVERRIDE any provided value
+      if (!empId) throw new Error('No employee record linked to your account. Please contact HR.');
+
+      body.employeeId = Number(empId);
+    } else {
+      // For HR/Admin, still coerce to number
+      body.employeeId = Number(body.employeeId);
     }
+
+    // ✅ Force defaults on create
+    body.status = 'pending';                       // <-- ALWAYS pending on creation
+    body.requestedAt = new Date().toISOString();   // optional, useful for sorting
 
     const { data } = await axios.post('http://localhost:4000/leaves', body);
     return data;

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
-import { useDispatch, useSelector } from 'react-redux';
-import { leaveSchema } from '../../utils/validators';
+import { useDispatch } from 'react-redux';
+import { makeLeaveSchema } from '../../utils/validators';
 import { requestLeave } from '../../store/slices/leavesSlice';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -11,42 +11,46 @@ export default function LeaveForm() {
   const dispatch = useDispatch();
   const nav = useNavigate();
   const { user, isAdmin, isHR, isEmployee } = useAuth();
-  const [empId, setEmpId] = useState('');
-  const [loadingEmp, setLoadingEmp] = useState(isEmployee); // only need to load for employees
+
+  const [empId, setEmpId] = useState(null);            // number
+  const [empName, setEmpName] = useState('');          // for banner
+  const [loadingEmp, setLoadingEmp] = useState(isEmployee);
   const [employees, setEmployees] = useState([]);
 
-  // For employees: look up their employee record by email and set employeeId
+  // Resolve current employee (employees see only themselves). HR/Admin load list.
   useEffect(() => {
     let mounted = true;
 
     async function bootstrap() {
       if (isEmployee && user?.email) {
         try {
-          const { data: emps } = await axios.get('http://localhost:4000/employees', {
-            params: { email: user.email },
-          });
+          // Prefer link by userId, then fallback to email
+          let record = null;
+          const byUid = await axios.get('http://localhost:4000/employees', { params: { userId: user.id } });
+          record = byUid.data?.[0];
+          if (!record) {
+            const byEmail = await axios.get('http://localhost:4000/employees', { params: { email: user.email } });
+            record = byEmail.data?.[0];
+          }
           if (mounted) {
-            const record = emps?.[0];
-            setEmpId(record ? String(record.id) : '');
+            setEmpId(record ? Number(record.id) : null);
+            setEmpName(record?.name || user?.name || '');
           }
         } finally {
           if (mounted) setLoadingEmp(false);
         }
       } else if (isAdmin || isHR) {
-        // For admins/HR, load employees for a dropdown
         const { data } = await axios.get('http://localhost:4000/employees');
         if (mounted) setEmployees(data || []);
       }
     }
 
     bootstrap();
-    return () => {
-      mounted = false;
-    };
-  }, [isEmployee, isAdmin, isHR, user?.email]);
+    return () => { mounted = false; };
+  }, [isEmployee, isAdmin, isHR, user?.id, user?.email, user?.name]);
 
   const initialValues = {
-    employeeId: isEmployee ? empId : '',
+    employeeId: '',     // employees don’t edit this; HR/Admin must select
     type: 'PTO',
     from: '',
     to: '',
@@ -56,18 +60,24 @@ export default function LeaveForm() {
     <div className="max-w-xl mx-auto">
       <h2 className="text-xl font-semibold mb-4">Request Leave</h2>
 
-      {/* For employees, wait until we’ve looked up their employeeId */}
+      {/* For employees, show who this will be filed under */}
+      {isEmployee && empId && (
+        <div className="mb-3 text-sm text-gray-700">
+          Submitting as: <span className="font-medium">{empName}</span> (#{empId})
+        </div>
+      )}
+
       {loadingEmp ? (
         <p>Loading…</p>
       ) : (
         <Formik
           enableReinitialize
           initialValues={initialValues}
-          validationSchema={leaveSchema}
+          validationSchema={makeLeaveSchema(isEmployee)}
           onSubmit={async (vals, { setSubmitting }) => {
-            // Ensure employeeId is set for employees
             const payload = {
               ...vals,
+              // Enforce numeric employeeId; UI hides it for employees, thunk double-checks server-side
               employeeId: isEmployee ? Number(empId) : Number(vals.employeeId),
             };
             await dispatch(requestLeave(payload));
@@ -77,10 +87,10 @@ export default function LeaveForm() {
         >
           {({ isSubmitting }) => (
             <Form className="space-y-3">
-              {/* Employee ID: hidden for employees; selectable for admin/HR */}
-              <div>
-
-                {!isEmployee ? (
+              {/* Employee selector: HR/Admin only */}
+              {!isEmployee && (
+                <div>
+                  <label className="block text-sm">Employee</label>
                   <Field
                     as="select"
                     name="employeeId"
@@ -93,10 +103,9 @@ export default function LeaveForm() {
                       </option>
                     ))}
                   </Field>
-
-                ) : null}
-                <ErrorMessage name="employeeId" component="p" className="text-sm text-red-600" />
-              </div>
+                  <ErrorMessage name="employeeId" component="p" className="text-sm text-red-600" />
+                </div>
+              )}
 
               <div>
                 <label className="block text-sm">Type</label>
@@ -128,10 +137,9 @@ export default function LeaveForm() {
                 Submit
               </button>
 
-              {/* Helpful hint if no employee record was found by email */}
               {isEmployee && !empId && (
                 <p className="text-xs text-red-600 mt-1">
-                  We couldn’t find your employee record. Ask HR to link your email to an employee profile.
+                  We couldn’t find your employee record. Ask HR to link your account.
                 </p>
               )}
             </Form>
