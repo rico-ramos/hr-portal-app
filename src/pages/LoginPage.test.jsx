@@ -4,9 +4,9 @@ import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import { store } from '../store/store';
-import LoginPage from '../pages/LoginPage';
+import LoginPage from './LoginPage';
 
-const renderWithProviders = (ui)=>render(<Provider store={store}><BrowserRouter>{ui}</BrowserRouter></Provider>);
+const renderWithProviders = (ui) => render(<Provider store={store}><BrowserRouter>{ui}</BrowserRouter></Provider>);
 
 test('renders and validates login form', async () => {
   renderWithProviders(<LoginPage />);

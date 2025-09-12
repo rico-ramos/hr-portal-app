@@ -109,7 +109,6 @@ export default function RegisterPage() {
                             </div>
 
                             <div>
-                                <label className="block text-sm">Bio</label>
                                 <label className="block text-sm" htmlFor="bio">Bio</label>
                                 <Field id="bio" as="textarea" name="bio" rows="4" className="mt-1 w-full border rounded-md px-3 py-2" />
                             </div>
